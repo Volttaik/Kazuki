@@ -3,6 +3,9 @@
 
 FROM node:20-bookworm-slim
 
+# Install pnpm
+RUN npm install -g pnpm
+
 # ── System packages ──────────────────────────────────────────────────────────
 # build-essential/python3: node-gyp toolchain for native modules
 #   (better-sqlite3, sharp fallback builds)
@@ -26,10 +29,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Install dependencies first so Docker can cache this layer between builds
-COPY package.json package-lock.json ./
+COPY package.json pnpm-lock.yaml* ./
 # We copy scripts/ because postinstall depends on it
 COPY scripts/ ./scripts/
-RUN npm ci --omit=dev
+RUN pnpm install --prod --frozen-lockfile
 
 # Copy the rest of the bot source
 COPY . .
@@ -43,4 +46,4 @@ ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["node", "--no-warnings", "--expose-gc", "--max-old-space-size=1024", "--max-semi-space-size=64", "--experimental-global-webcrypto", "index.js"]
+CMD ["pnpm", "start"]

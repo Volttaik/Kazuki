@@ -225,6 +225,7 @@ import { dirname, join } from 'path';
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
+dotenv.config();
 import chalk from 'chalk';
 import readline from 'readline';
 import { exec, execSync } from 'child_process';
