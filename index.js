@@ -8261,14 +8261,18 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
     // Send welcome message and dashboard credentials
     // We send this on every connection if it's not an auto-reconnect,
     // OR if it's the first connection of this process.
-    if ((!isAutoReconnect || isFirstConnection) && !hasSentWelcomeMessage) {
+    // MODIFIED: Now we also send it if it's a reconnect, to show credentials every time.
+    if (!hasSentWelcomeMessage || isAutoReconnect) {
         try {
             const start = Date.now();
             const cleaned = jidManager.cleanJid(OWNER_JID);
             
-            const loadingMessage = await sock.sendMessage(OWNER_JID, {
-                text: `❄️ *${getCurrentBotName()}* is starting up... █▒▒▒▒▒▒▒▒▒`
-            });
+            let loadingMessage;
+            if (!isAutoReconnect) {
+                loadingMessage = await sock.sendMessage(OWNER_JID, {
+                    text: `❄️ *${getCurrentBotName()}* is starting up... █▒▒▒▒▒▒▒▒▒`
+                });
+            }
 
             const latency = Date.now() - start;
             
@@ -8278,8 +8282,7 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
             const seconds = Math.floor(uptime % 60);
             const uptimeText = `${hours}h ${minutes}m ${seconds}s`;
             
-            await sock.sendMessage(OWNER_JID, {
-                text: `
+            const welcomeText = `
 ╭━━🌕 *WELCOME TO ${BOT_NAME.toUpperCase()}* 🌕━━╮
 ┃  ❄️ *User:* ${cleaned.cleanNumber}
 ┃  🔴 *Prefix:* ${prefixDisplay}
@@ -8292,19 +8295,22 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
 ┃  🎯 *Mood:* Ready to Serve
 ┃  👑 *Owner:* ✅ Yes
 ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯
-_❄️ The Moon Watches — Welcome New Owner_
-`,
-                edit: loadingMessage.key
-            });
+_${isAutoReconnect ? '❄️ The Moon Watches — Bot Reconnected' : '❄️ The Moon Watches — Welcome New Owner'}_
+`;
+
+            if (loadingMessage) {
+                await sock.sendMessage(OWNER_JID, { text: welcomeText, edit: loadingMessage.key });
+            } else {
+                await sock.sendMessage(OWNER_JID, { text: welcomeText });
+            }
+            
             hasSentWelcomeMessage = true;
 
             try {
-                const { ensureCredentials, getStoredCreds, createNewCredentials } = await import('./lib/webAuth.js');
-                let creds = getStoredCreds();
+                const { resetAndGetCredentials } = await import('./lib/webAuth.js');
                 
-                if (!creds) {
-                    creds = createNewCredentials();
-                }
+                // MODIFIED: Always reset and get fresh credentials to show on every reconnect
+                const creds = resetAndGetCredentials();
                 
                 const dashboardUrl = process.env.RAILWAY_STATIC_URL 
                     ? `https://${process.env.RAILWAY_STATIC_URL}`
@@ -8314,15 +8320,9 @@ _❄️ The Moon Watches — Welcome New Owner_
                 
                 let credsText = `❄️ *${getCurrentBotName()} Dashboard Ready*\n\n` +
                     `Your web dashboard login credentials:\n\n` +
-                    `Username: ${creds.username}\n`;
-                
-                if (creds.password) {
-                    credsText += `Password: ${creds.password}\n\n`;
-                } else {
-                    credsText += `Password: [Already set - check previous messages]\n\n`;
-                }
-                
-                credsText += `Dashboard: ${dashboardUrl}\n\n` +
+                    `Username: ${creds.username}\n` +
+                    `Password: ${creds.password}\n\n` +
+                    `Dashboard: ${dashboardUrl}\n\n` +
                     `Keep these credentials private.`;
 
                 await sock.sendMessage(OWNER_JID, { text: credsText });
