@@ -21,7 +21,7 @@
     "lib": "lib"
   },
   "scripts": {
-    "postinstall": "node -e \"try{require('./scripts/patch-modules.cjs')}catch(e){}\"",
+    "postinstall": "node scripts/patch-modules.cjs",
     "start": "node --no-warnings --expose-gc --max-old-space-size=1024 --max-semi-space-size=64 --experimental-global-webcrypto index.js",
     "dev": "node --no-warnings index.js"
   },

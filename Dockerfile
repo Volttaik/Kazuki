@@ -27,6 +27,8 @@ WORKDIR /app
 
 # Install dependencies first so Docker can cache this layer between builds
 COPY package.json package-lock.json ./
+# We copy scripts/ because postinstall depends on it
+COPY scripts/ ./scripts/
 RUN npm ci --omit=dev
 
 # Copy the rest of the bot source
