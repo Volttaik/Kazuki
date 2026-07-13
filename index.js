@@ -4719,14 +4719,15 @@ function parseWebconBotSession(sessionString) {
         
         cleanedSession = cleanedSession.replace(/^["']|["']$/g, '');
         
-        if (cleanedSession.startsWith('WEBCON-BOT:')) {
-            UltraCleanLogger.info('🔍 Detected WEBCON-BOT: prefix');
-            let base64Part = cleanedSession.substring(9).trim();
+        if (cleanedSession.startsWith('WEBCON-BOT:') || cleanedSession.startsWith('T:')) {
+            const isWebcon = cleanedSession.startsWith('WEBCON-BOT:');
+            UltraCleanLogger.info(`🔍 Detected ${isWebcon ? 'WEBCON-BOT:' : 'T:'} prefix`);
             
+            let base64Part = isWebcon ? cleanedSession.substring(11).trim() : cleanedSession.substring(2).trim();
             base64Part = base64Part.replace(/^~+/, '');
             
             if (!base64Part) {
-                throw new Error('No data found after WEBCON-BOT:');
+                throw new Error(`No data found after ${isWebcon ? 'WEBCON-BOT:' : 'T:'} prefix`);
             }
             
             try {
