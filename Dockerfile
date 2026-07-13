@@ -33,9 +33,9 @@ RUN npm ci --omit=dev
 COPY . .
 
 # Session credentials (Baileys auth state) are persisted here.
-# On Railway, attach a volume at this path so pairing survives redeploys.
+# Note: Railway does not support the VOLUME instruction in Dockerfiles.
+# To persist session data, you must manually mount a Railway Volume at /app/session.
 RUN mkdir -p /app/session
-VOLUME ["/app/session"]
 
 ENV NODE_ENV=production
 ENV PORT=8080
