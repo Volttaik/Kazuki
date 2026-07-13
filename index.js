@@ -8297,20 +8297,33 @@ _❄️ The Moon Watches — Welcome New Owner_
             hasSentWelcomeMessage = true;
 
             try {
-                const creds = ensureDashboardCredentials();
-                if (creds.created) {
-                    const dashboardUrl = process.env.REPLIT_DEV_DOMAIN
-                        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-                        : `http://localhost:${process.env.PORT || process.env.SERVER_PORT || process.env.APP_PORT || 3000}`;
-                    await sock.sendMessage(OWNER_JID, {
-                        text: `❄️ *${getCurrentBotName()} Dashboard Ready*\n\n` +
-                            `Your web dashboard login has been created:\n\n` +
-                            `Username: ${creds.username}\n` +
-                            `Password: ${creds.password}\n\n` +
-                            `Dashboard: ${dashboardUrl}\n\n` +
-                            `Keep these credentials private — they are only sent once.`
-                    });
+                const { ensureCredentials, getStoredCreds, createNewCredentials } = await import('./lib/webAuth.js');
+                let creds = getStoredCreds();
+                let isNew = false;
+                
+                if (!creds) {
+                    creds = createNewCredentials();
+                    isNew = true;
                 }
+                
+                const dashboardUrl = process.env.REPLIT_DEV_DOMAIN
+                    ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+                    : `http://localhost:${process.env.PORT || process.env.SERVER_PORT || process.env.APP_PORT || 3000}`;
+                
+                let credsText = `❄️ *${getCurrentBotName()} Dashboard Ready*\n\n` +
+                    `Your web dashboard login credentials:\n\n` +
+                    `Username: ${creds.username}\n`;
+                
+                if (creds.password) {
+                    credsText += `Password: ${creds.password}\n\n`;
+                } else {
+                    credsText += `Password: [Already set - check previous messages or reset in database]\n\n`;
+                }
+                
+                credsText += `Dashboard: ${dashboardUrl}\n\n` +
+                    `Keep these credentials private.`;
+
+                await sock.sendMessage(OWNER_JID, { text: credsText });
             } catch (e) {
                 UltraCleanLogger.warning(`⚠️ Dashboard credential dispatch failed: ${e.message}`);
             }
