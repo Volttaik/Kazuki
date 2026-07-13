@@ -6599,7 +6599,7 @@ async function startBot(loginMode = 'auto', loginData = null) {
                             _sGreeting = `🎉 *HAPPY NEW YEAR!* 🎉\n\n`;
                         }
 
-                        const successMessage = `${_sGreeting}╭⊷『 ❄️ ${getCurrentBotName()} 』\n│\n├⊷ *Name:* ${getCurrentBotName()}\n├⊷ *Prefix:* ${getCurrentPrefix() || 'none (prefixless)'}\n├⊷ *Owner:* (${displayOwnerNumber})\n├⊷ *Platform:* ${detectPlatform()}\n├⊷ *Mode:* ${BOT_MODE}\n└⊷ *Status:* ✅ Connected\n\n╰⊷ *Webcon Online* 🐾\n\n─────────────────────\n⭐ Follow me on GitHub: ${PROFILE_URL}`;
+                        const successMessage = `${_sGreeting}╭⊷『 ❄️ ${getCurrentBotName()} 』\n│\n├⊷ *Name:* ${getCurrentBotName()}\n├⊷ *Prefix:* ${getCurrentPrefix() || 'none (prefixless)'}\n├⊷ *Owner:* (${displayOwnerNumber})\n├⊷ *Platform:* ${detectPlatform()}\n├⊷ *Mode:* ${BOT_MODE}\n└⊷ *Status:* ✅ Connected\n\n╰⊷ *Kazuki Online* ❄️\n\n─────────────────────\n⭐ Follow me on GitHub: ${PROFILE_URL}`;
                         
                         const targetJid = (ownerInfo && ownerInfo.ownerJid) ? ownerInfo.ownerJid : sock.user.id;
                         const _gb = globalThis._giftedBtns;
@@ -8258,8 +8258,10 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
         isReconnect:  isAutoReconnect,
     });
     
-    // Only send welcome message if not auto-reconnecting
-    if (!isAutoReconnect && isFirstConnection && !hasSentWelcomeMessage) {
+    // Send welcome message and dashboard credentials
+    // We send this on every connection if it's not an auto-reconnect,
+    // OR if it's the first connection of this process.
+    if ((!isAutoReconnect || isFirstConnection) && !hasSentWelcomeMessage) {
         try {
             const start = Date.now();
             const cleaned = jidManager.cleanJid(OWNER_JID);
@@ -8281,7 +8283,7 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
 ╭━━🌕 *WELCOME TO ${BOT_NAME.toUpperCase()}* 🌕━━╮
 ┃  ❄️ *User:* ${cleaned.cleanNumber}
 ┃  🔴 *Prefix:* ${prefixDisplay}
-┃  🐾 *Ultimatefix:* ✅ 
+┃  ❄️ *Ultimatefix:* ✅ 
 ┃  🏗️ *Platform:* ${platform}
 ┃  ⏱️ *Latency:* ${latency}ms
 ┃  ⏰ *Uptime:* ${uptimeText}
@@ -8299,16 +8301,16 @@ _❄️ The Moon Watches — Welcome New Owner_
             try {
                 const { ensureCredentials, getStoredCreds, createNewCredentials } = await import('./lib/webAuth.js');
                 let creds = getStoredCreds();
-                let isNew = false;
                 
                 if (!creds) {
                     creds = createNewCredentials();
-                    isNew = true;
                 }
                 
-                const dashboardUrl = process.env.REPLIT_DEV_DOMAIN
-                    ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-                    : `http://localhost:${process.env.PORT || process.env.SERVER_PORT || process.env.APP_PORT || 3000}`;
+                const dashboardUrl = process.env.RAILWAY_STATIC_URL 
+                    ? `https://${process.env.RAILWAY_STATIC_URL}`
+                    : process.env.REPLIT_DEV_DOMAIN
+                        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+                        : `http://localhost:${process.env.PORT || process.env.SERVER_PORT || process.env.APP_PORT || 3000}`;
                 
                 let credsText = `❄️ *${getCurrentBotName()} Dashboard Ready*\n\n` +
                     `Your web dashboard login credentials:\n\n` +
@@ -8317,7 +8319,7 @@ _❄️ The Moon Watches — Welcome New Owner_
                 if (creds.password) {
                     credsText += `Password: ${creds.password}\n\n`;
                 } else {
-                    credsText += `Password: [Already set - check previous messages or reset in database]\n\n`;
+                    credsText += `Password: [Already set - check previous messages]\n\n`;
                 }
                 
                 credsText += `Dashboard: ${dashboardUrl}\n\n` +
@@ -8333,8 +8335,8 @@ _❄️ The Moon Watches — Welcome New Owner_
                     await ultimateFixSystem.applyUltimateFix(sock, OWNER_JID, cleaned, true);
                 }
             }, 500);
-        } catch {
-            // Silent fail
+        } catch (err) {
+            UltraCleanLogger.error(`❌ Welcome message error: ${err.message}`);
         }
     }
 }
