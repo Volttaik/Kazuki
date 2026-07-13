@@ -1,45 +1,64 @@
-# [Project name]
+# Kazuki MXD — WhatsApp Bot Framework
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+**Stack:** Node.js (ESM) · Baileys (WhatsApp Web API) · SQLite (better-sqlite3, with sql.js/WASM fallback) · optional PostgreSQL
 
-## Run & Operate
+---
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+## Overview
 
-## Stack
+Kazuki MXD is a single-process WhatsApp bot built on [Baileys](https://github.com/WhiskeySockets/Baileys). It dynamically loads every command file placed under `commands/<category>/`, persists WhatsApp auth + bot settings in a local SQLite database (`data/bot.sqlite`), and runs entirely from one command:
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+```bash
+node index.js
+```
 
-## Where things live
+The `Start application` workflow already runs this — no extra setup needed to deploy or restart.
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+### Why the codebase looks large
 
-## Architecture decisions
+This project originated as an imported repo, then had a full-featured community bot engine (~1,900+ commands across categories: AI, downloaders, economy/games, group tools, moderation, media conversion, owner/admin utilities, etc.) merged in and rebranded. `index.js` and `lib/` are the bot's runtime core; `commands/` holds every feature as an individually loadable file.
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+### Session / login
 
-## Product
+The bot auto-reconnects using whatever is already authenticated — no need to re-scan a QR code on every restart. Internally:
+- WhatsApp credentials live in SQLite (`session_creds` / `session_keys` tables inside `data/bot.sqlite`), not as loose JSON files — `lib/authState.js` migrates any legacy `session/creds.json` into SQLite automatically, the first time it finds one.
+- If no session exists yet (fresh setup, or after logging out), the bot shows an interactive login menu on start: Pairing Code, Clean Session Reset, or ENV Session Injection (`SESSION_ID` secret).
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+### Configuration
 
-## User preferences
+Set via Replit's shared environment variables (Tools → Secrets/Environment):
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+| Key | Current value | Description |
+|---|---|---|
+| `BOT_NAME` | `Kazuki MXD` | Display name shown in the menu, footer, and bot replies (also stored in `bot_name.json`, which takes priority) |
+| `PREFIX` / `BOT_PREFIX` | `/` | Command prefix |
+| `BOT_MODE` | `public` | `public` / `private` / `silent` / `group-only` / `maintenance` |
+| `PORT` | `8080` | Local status/web server port |
+| `SESSION_ID` | *(secret, optional)* | Only needed for "ENV Session Injection" login — leave unset otherwise |
+| `DATABASE_URL`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PTERODACTYL_KEY/URL`, `PAYSTACK_KEY` | *(optional)* | Only required if you want those specific features (AI chat, cPanel/Pterodactyl control, Paystack payments) working — the bot runs fine without them |
 
-## Gotchas
+## Adding Commands
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+Drop a `.js` file into any subfolder of `commands/`. It's auto-loaded at startup. Minimal shape:
 
-## Pointers
+```js
+export default {
+  name: 'mycommand',
+  alias: ['mc'],
+  description: 'What it does',
+  ownerOnly: false,
+  async execute(sock, msg, args, prefix, ctx) {
+    await sock.sendMessage(msg.key.remoteJid, { text: '👋 Hello from Kazuki MXD!' });
+  }
+};
+```
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+## Menu design
+
+The main menu ("Style 7", set via `.menustyle <1-9>`) uses a distinct brick-wall border (`❑❒` alternating tiles) instead of plain straight lines — this is the bot's visual signature, defined in `lib/menuHelper.js` (`buildMenuHeader`) and mirrored across `commands/menus/*.js`. The menu banner image is `commands/menus/media/webconbot.jpg`.
+
+## User Preferences
+
+- Bot display name: **Kazuki MXD**
+- Menu visual identity: brick-wall unicode borders (❑❒), not plain lines
+- Keep deployment to a single `node index.js` process — no Docker/Heroku/Pterodactyl config needed on Replit
