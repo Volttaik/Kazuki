@@ -32,7 +32,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml* .npmrc* ./
 # We copy scripts/ because postinstall depends on it
 COPY scripts/ ./scripts/
-RUN pnpm install --prod --frozen-lockfile --config.minimumReleaseAge=0
+RUN pnpm install --prod --frozen-lockfile --config.minimumReleaseAge=0 --config.dangerouslyAllowAllBuilds=true
 
 # Copy the rest of the bot source
 COPY . .
