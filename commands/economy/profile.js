@@ -1,5 +1,6 @@
 import { getUser, getAllUsers, getSender, getMentionTarget, cleanId, COIN, fmt } from './_store.js';
-import { getOwnerName, getFooter} from '../../lib/menuHelper.js';
+import { getFooter } from '../../lib/menuHelper.js';
+import { sendCard, cardNumber, cardExpiry } from './_card.js';
 
 function rankOf(targetId) {
     const all = Object.entries(getAllUsers())
@@ -14,8 +15,8 @@ export default {
     name: 'profile',
     aliases: ['me', 'stats'],
     category: 'economy',
-    description: 'Show your level, coins, job, streak and rank.',
-    async execute(sock, m) {
+    description: 'Show your level, coins, job, streak and rank on your economy card.',
+    async execute(sock, m, args, PREFIX) {
         const chatId = m.key.remoteJid;
         const senderJid = getSender(m);
         const targetId = getMentionTarget(m) || cleanId(senderJid);
@@ -28,23 +29,24 @@ export default {
             ? Math.round((u.wins / (u.wins + u.losses)) * 100) + '%'
             : '—';
 
-        const text =
+        const caption =
             `╭─⌈ 👤 *PROFILE* ⌋\n` +
-            `├─⊷ User    : @${targetId}\n` +
-            `├─⊷ Level   : ${u.level}\n` +
-            `├─⊷ XP      : ${u.xp}/${xpNeed}\n` +
-            `├─⊷ Job     : ${u.job || '— (run .work list)'}\n` +
-            `├─⊷ Streak  : 🔥 ${u.streak} day(s)\n` +
-            `├─⊷ Wallet  : ${COIN} ${fmt(u.wallet)}\n` +
-            `├─⊷ Bank    : ${COIN} ${fmt(u.bank)}/${fmt(u.bankCap)}\n` +
-            `├─⊷ Total   : ${COIN} ${fmt(total)}\n` +
-            `├─⊷ Wins/L  : ${u.wins}/${u.losses}  (winrate ${winrate})\n` +
-            `├─⊷ Rank    : ${rankStr}\n` +
-            `╰⊷ ${getFooter(m.key.participant || m.key.remoteJid)}`;
+            `├─⊷ User   : @${targetId}\n` +
+            `├─⊷ Card   : \`${cardNumber(targetId)}\`\n` +
+            `├─⊷ Expiry : ${cardExpiry(targetId)}\n` +
+            `│\n` +
+            `├─⊷ Level  : ${u.level}\n` +
+            `├─⊷ XP     : ${u.xp}/${xpNeed}\n` +
+            `├─⊷ Job    : ${u.job || '— (run .work list)'}\n` +
+            `├─⊷ Streak : 🔥 ${u.streak} day(s)\n` +
+            `│\n` +
+            `├─⊷ Wallet : ${COIN} ${fmt(u.wallet)}\n` +
+            `├─⊷ Bank   : ${COIN} ${fmt(u.bank)}/${fmt(u.bankCap)}\n` +
+            `├─⊷ Total  : ${COIN} ${fmt(total)}\n` +
+            `├─⊷ Wins/L : ${u.wins}/${u.losses}  (winrate ${winrate})\n` +
+            `├─⊷ Rank   : ${rankStr}\n` +
+            `╰⊷ ${getFooter(senderJid)}`;
 
-        await sock.sendMessage(chatId, {
-            text,
-            mentions: [`${targetId}@s.whatsapp.net`]
-        }, { quoted: m });
+        await sendCard(sock, chatId, caption, m);
     }
 };

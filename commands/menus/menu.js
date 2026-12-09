@@ -111,6 +111,17 @@ export default {
     
     setLastMenu(style);
 
+    // .menu economy / .menu owner / .menu groups — one group at a time.
+    const groupArg = Array.isArray(args) ? String(args[0] || '').trim() : '';
+    if (groupArg) {
+      try {
+        const { sendGroupMenu } = await import('../../lib/menuGroups.js');
+        const handled = await sendGroupMenu(sock, m, groupArg);
+        if (handled) return;
+      } catch (err) {
+        console.error('[MENU] Group menu failed:', err.message);
+      }
+    }
 
     try {
       switch (style) {
@@ -1493,6 +1504,7 @@ case 1: {
 ❑ ◆ Uptime: ${formatUptime(process.uptime())}
 ❑ ◆ RAM: ${ramUsage.bar} ${ramUsage.percent}%
 ❑ ◆ Memory: ${ramUsage.usedMB}MB / ${ramUsage.totalMB}MB
+❑ ◆ Groups: ${botPrefix}menu groups
 ╰────────────────`;
 
   // Apply faded effect to the info section
@@ -2878,6 +2890,8 @@ case 3: {
     if ((fieldsStatus && fieldsStatus.timezone) || (!fieldsStatus)) {
       infoLines.push(`┃ Timezone: ${getTimezoneFromPhone(m.key.participant || m.key.remoteJid || '')}`);
     }
+
+    infoLines.push(`┃ Groups: ${botPrefix}menu groups`);
 
     if (infoLines.length > 0) {
       infoSection = `┌──⌈ \`${currentBotName}\` ⌋\n${infoLines.join('\n')}\n└────────────────\n`;
@@ -8614,6 +8628,8 @@ case 7: {
     if ((fieldsStatus && fieldsStatus.uptime) || (!fieldsStatus)) infoLines.push(`┃ Uptime: ${uptimeStr}`);
     if ((fieldsStatus && fieldsStatus.ram) || (!fieldsStatus)) infoLines.push(`┃ RAM: ${memBar} ${memPercentDisplay}%`);
     if ((fieldsStatus && fieldsStatus.usage) || (!fieldsStatus)) infoLines.push(`┃ Memory: ${usedMem}MB / ${totalMem}MB`);
+
+    infoLines.push(`┃ Groups: ${botPrefix}menu groups`);
 
     if (infoLines.length > 0) {
       infoSection = `┌──⌈ \`${currentBotName}\` ⌋\n${infoLines.join('\n')}\n└────────────────\n\n`;

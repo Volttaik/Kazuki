@@ -1,11 +1,12 @@
 import { getUser, getMentionTarget, getSender, cleanId, COIN, fmt } from './_store.js';
-import { getOwnerName, getFooter} from '../../lib/menuHelper.js';
+import { getFooter } from '../../lib/menuHelper.js';
+import { sendCard, cardNumber, cardExpiry } from './_card.js';
 
 export default {
     name: 'balance',
-    aliases: ['bal', 'wallet', 'cash'],
+    aliases: ['bal', 'wallet', 'cash', 'bankcard'],
     category: 'economy',
-    description: 'Check your wallet & bank balance.',
+    description: 'Check your wallet & bank balance. Shows your economy card.',
     async execute(sock, m, args, PREFIX) {
         const chatId = m.key.remoteJid;
         const senderJid = getSender(m);
@@ -15,17 +16,20 @@ export default {
         const u = getUser(targetId);
         const total = u.wallet + u.bank;
         const mentions = isSelf ? [] : [`${targetId}@s.whatsapp.net`];
-        const tag = isSelf ? '*Your*' : `@${targetId}`;
+        const who = isSelf ? 'Your card' : `@${targetId}`;
 
-        const text =
-            `╭─⌈ ${COIN} *BALANCE* ⌋\n` +
-            `├─⊷ ${tag}\n` +
+        const caption =
+            `╭─⌈ ${COIN} *ECONOMY CARD* ⌋\n` +
+            `├─⊷ ${who}\n` +
+            `├─⊷ Number : \`${cardNumber(targetId)}\`\n` +
+            `├─⊷ Expiry : ${cardExpiry(targetId)}\n` +
+            `│\n` +
             `├─⊷ Wallet : ${COIN} ${fmt(u.wallet)}\n` +
             `├─⊷ Bank   : ${COIN} ${fmt(u.bank)} / ${fmt(u.bankCap)}\n` +
             `├─⊷ Total  : ${COIN} ${fmt(total)}\n` +
             `├─⊷ Level  : ${u.level}  (XP ${u.xp}/${100 * u.level})\n` +
-            `╰⊷ ${getFooter(m.key.participant || m.key.remoteJid)}`;
+            `╰⊷ ${getFooter(senderJid)}`;
 
-        await sock.sendMessage(chatId, { text, mentions }, { quoted: m });
+        await sendCard(sock, chatId, caption, m, mentions.length ? { mentions } : {});
     }
 };
