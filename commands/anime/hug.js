@@ -21,7 +21,7 @@ const HUG_TYPES = {
 
 // Multiple API endpoints for variety
 const HUG_APIS = [
-    'https://api.waifu.pics/sfw/hug',
+    'https://api.gifukai.com/v1/hug',
     'https://api.catboys.com/img',  // Anime images
     'https://some-random-api.com/animu/hug'  // Alternative API
 ];
@@ -304,20 +304,8 @@ async function getHugGif(hugType = 'random', userName = 'User') {
             let apiUrl = HUG_APIS[apiIndex];
             let requestData = null;
             
-            // Prepare request based on API
-            if (apiUrl.includes('waifu.pics')) {
-                requestData = {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ type: HUG_TYPES[hugType] || HUG_TYPES.random })
-                };
-            } else if (apiUrl.includes('catboys.com')) {
-                // Catboys API is GET only
-                requestData = { method: 'GET' };
-            } else {
-                // Other APIs
-                requestData = { method: 'GET' };
-            }
+            // All current providers use GET.
+            requestData = { method: 'GET' };
             
             const response = await fetch(apiUrl, {
                 ...requestData,

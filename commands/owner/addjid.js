@@ -106,13 +106,13 @@ export default {
         channels.push(newJid);
         saveChannels(channels);
 
-        let followResult = '⏳ Will follow on next connect';
+        let followResult = 'Not followed automatically';
         if (newJid.endsWith('@newsletter')) {
             try {
                 await sock.newsletterFollow(newJid);
                 followResult = '✅ Followed immediately';
             } catch (e) {
-                followResult = `⚠️ Saved (follow on next connect)`;
+                followResult = `Saved to list (not followed automatically)`;
             }
         }
 

@@ -17,16 +17,16 @@ export default {
             // APIs for playful "kill" reactions (SFW)
             const killAPIs = [
                 // Bonk is a playful "hit" reaction
-                "https://api.waifu.pics/sfw/bonk",
+                "https://api.otakugifs.xyz/gif?reaction=slap",
                 
                 // Smug works for villainous expressions
-                "https://api.waifu.pics/sfw/smug",
+                "https://api.otakugifs.xyz/gif?reaction=smug",
                 
                 // NekosLife has kill endpoint
                 "https://nekos.life/api/v2/img/kill",
                 
                 // Slap as alternative
-                "https://api.waifu.pics/sfw/slap",
+                "https://api.otakugifs.xyz/gif?reaction=slap",
             ];
 
             let imageUrl = null;
@@ -47,7 +47,7 @@ export default {
                     
                     const data = await response.json();
                     
-                    if (apiUrl.includes("waifu.pics")) {
+                    if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz"))) {
                         if (data?.url) {
                             imageUrl = data.url;
                             apiName = apiUrl.includes("bonk") ? "Bonk" : 
@@ -71,7 +71,7 @@ export default {
             // Fallback to other reactions if kill-specific APIs fail
             if (!imageUrl) {
                 const fallbackAPIs = [
-                    "https://api.waifu.pics/sfw/angry",
+                    "https://api.otakugifs.xyz/gif?reaction=punch",
                     "https://nekos.life/api/v2/img/angry",
                     "https://api.catboys.com/baka"
                 ];
@@ -81,7 +81,7 @@ export default {
                         const response = await fetch(apiUrl);
                         const data = await response.json();
                         
-                        if (apiUrl.includes("waifu.pics") && data?.url) {
+                        if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz")) && data?.url) {
                             imageUrl = data.url;
                             apiName = "Angry";
                             break;

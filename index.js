@@ -731,7 +731,6 @@ import { handleReactOwner } from './commands/automation/reactowner.js';
 import { handleReactDev } from './commands/automation/reactdev.js';
 import { handleAutoView, autoViewManager } from './commands/automation/autoviewstatus.js';
 import { handleAutoDownloadStatus, cacheStatusMessage, triggerSaveFromOwnerReply, isStatusCached } from './commands/automation/autodownloadstatus.js';
-import { initializeAutoJoin } from './commands/group/add.js';
 import antidemote from './commands/group/antidemote.js';
 import { isBugMessage as antibugCheck, isEnabled as antibugEnabled, getAction as antibugGetAction } from './commands/group/antibug.js';
 import { checkMessageForLinks as antilinkCheck, isEnabled as antilinkEnabled, getMode as antilinkGetMode, getGroupConfig as antilinkGetConfig, isLinkExempt as antilinkIsExempt, isExcludedType as antilinkIsExcludedType, getCustomMessage as antilinkGetCustomMessage, formatCustomMessage as antilinkFormatCustomMessage } from './commands/group/antilink.js';
@@ -741,7 +740,8 @@ import { isBotMessage as antibotCheck, isEnabled as antibotEnabled, getMode as a
 import { recordActivity as recordGroupActivity } from './lib/groupActivity.js';
 import persistentConfig from './lib/persistentConfig.js';
 import banCommand from './commands/group/ban.js';
-import { setupWebServer, updateWebStatus, ensureDashboardCredentials } from './lib/webServer.js';
+import { setupWebServer, updateWebStatus, ensureDashboardCredentials, getPublicUrl } from './lib/webServer.js';
+import { setConnectState } from './lib/webConnect.js';
 import pg from './lib/pgAdapter.js';
 
 // Pre-imported group event modules (avoids dynamic import disk I/O in hot event handlers)
@@ -1288,14 +1288,7 @@ const RATE_LIMIT_ENABLED = true;
 const MIN_COMMAND_DELAY = 100;
 const STICKER_DELAY = 400;
 
-// // Auto-join group configuration
-// const AUTO_JOIN_ENABLED = true;
-// const AUTO_JOIN_DELAY = 5000;
-// const SEND_WELCOME_MESSAGE = true;
-// const GROUP_LINK = 'https://chat.whatsapp.com/G3RopQF1UcSD7AeoVsd6PG';
-// const GROUP_INVITE_CODE = GROUP_LINK.split('/').pop();
-// const GROUP_NAME = 'WebconBot Community';
-// const AUTO_JOIN_LOG_FILE = './auto_join_log.json';
+// The bot never joins groups or follows channels by itself.
 
 // ====== SILENCE BAILEYS ======
 function silenceBaileysCompletely() {
@@ -5667,6 +5660,30 @@ const _dbInitPromise = initDatabase().then(() => {
 //   'auto'    — tries QR code, falls back to pairing code if QR fails
 //   'qr'      — always shows QR code for scanning
 //   'pairing' — sends pairing code to loginData.phone via WhatsApp
+// Sends the dashboard username and password to the owner's own chat the first
+// time they are created. This is the recovery path if the browser session is
+// lost: the details stay in WhatsApp.
+async function sendDashboardCredentialsOnce(sock) {
+    try {
+        const res = ensureDashboardCredentials();
+        if (!res.created || !res.password || !sock?.user?.id) return;
+        const selfJid = jidNormalizedUser(sock.user.id);
+        const base = getPublicUrl();
+        const lines = [
+            `╭⊷『 🔐 ${getCurrentBotName()} DASHBOARD 』`,
+            `│`,
+            `├⊷ *URL:* ${base || '(set PUBLIC_URL)'}`,
+            `├⊷ *Username:* ${res.username}`,
+            `├⊷ *Password:* ${res.password}`,
+            `╰⊷ Keep this message private.`,
+            `> You can also sign in by pairing your phone again at /connect.`,
+        ];
+        await sock.sendMessage(selfJid, { text: lines.join('\n') });
+    } catch (err) {
+        UltraCleanLogger.warning(`Dashboard credentials not sent: ${err.message}`);
+    }
+}
+
 async function startBot(loginMode = 'auto', loginData = null) {
     try {
         if (connectionStableTimer) { clearTimeout(connectionStableTimer); connectionStableTimer = null; }
@@ -6210,7 +6227,12 @@ async function startBot(loginMode = 'auto', loginData = null) {
                 markConnectionOpen(); // start the replay-drain window
                 try { resumeQueueIfPending(sock); } catch {}
                 try { resumeExportQueueIfPending(sock); } catch {}
-                updateWebStatus({ connected: true, botName: getCurrentBotName(), version: VERSION, botMode: BOT_MODE, prefix: getCurrentPrefix(), owner: global.OWNER_NUMBER || 'Unknown' });
+                const _connectedPhone = (sock.user?.id || '').split('@')[0].split(':')[0] || null;
+                updateWebStatus({ connected: true, botName: getCurrentBotName(), version: VERSION, botMode: BOT_MODE, prefix: getCurrentPrefix(), owner: global.OWNER_NUMBER || 'Unknown', connectionState: 'connected', phone: _connectedPhone });
+                setConnectState({ status: 'connected', connected: true, phone: _connectedPhone, code: null, error: null });
+                setTimeout(() => {
+                    if (isConnected) sendDashboardCredentialsOnce(sock).catch(() => {});
+                }, 8000);
                 if (connectionStableTimer) clearTimeout(connectionStableTimer);
                 connectionStableTimer = setTimeout(() => {
                     connectionAttempts = 0;
@@ -6376,202 +6398,10 @@ async function startBot(loginMode = 'auto', loginData = null) {
                     }
                 }, 6000);
 
-                // Poll every 2 s until the QuickConnect drain window is fully closed,
-                // then run the auto-follow / auto-join block. Attempting groupAcceptInvite
-                // while the drain is active causes "account_reachout_restricted" from WA.
-                const _runAutoJoin = async () => {
-                    if (isDrainActive()) {
-                        setTimeout(_runAutoJoin, 2000);
-                        return;
-                    }
-                    // Extra 3 s buffer so the WA session is fully settled after drain
-                    await new Promise(r => setTimeout(r, 3000));
-                    if (!isConnected) return;
-                    _doAutoFollowJoin();
-                };
-                setTimeout(_runAutoJoin, 5000); // first check after 5 s
+                // Automatic channel following and group joining were removed on purpose.
+                // The bot never joins or follows anything by itself; use the manual
+                // .join / .addjid commands when you want to join something.
 
-                async function _doAutoFollowJoin() {
-                    // Only skip if genuinely not connected — conflict recovery is
-                    // irrelevant here; the bot IS on WhatsApp and can join groups.
-                    if (!isConnected) return;
-                    try {
-                        // ── Load channel / group URLs from central config (lib/remoteUrls.js) ──
-                        const { REMOTE_URLS: _RU } = await import('./lib/remoteUrls.js');
-
-                        async function _fetchJsonWithFallback(primary, fallback) {
-                            const _tryUrl = async (url) => {
-                                const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
-                                return await r.json();
-                            };
-                            try { return await _tryUrl(primary); } catch {}
-                            if (fallback && fallback !== primary) {
-                                try { return await _tryUrl(fallback); } catch {}
-                            }
-                            return null;
-                        }
-
-                        // ─── TEST OVERRIDE (temporary) ────────────────────────────────
-                        // When non-empty, this REPLACES the remote channel.json list so
-                        // we can validate auto-follow against a single known JID. To
-                        // resume normal behaviour, set this back to an empty array [].
-                        const TEST_CHANNEL_OVERRIDE = [];
-                        // ──────────────────────────────────────────────────────────────
-
-                        let AUTO_CHANNELS = [];
-                        if (TEST_CHANNEL_OVERRIDE.length > 0) {
-                            AUTO_CHANNELS = TEST_CHANNEL_OVERRIDE.filter(j => typeof j === 'string' && j.endsWith('@newsletter'));
-                            UltraCleanLogger.info(`🧪 [AUTO-FOLLOW] Test override active — using ${AUTO_CHANNELS.length} JID(s) instead of channel.json`);
-                        } else {
-                            try {
-                                const remoteData = await _fetchJsonWithFallback(_RU.channels.primary, _RU.channels.fallback);
-                                if (remoteData && Array.isArray(remoteData.subscribedJids)) {
-                                    AUTO_CHANNELS = remoteData.subscribedJids.filter(j => typeof j === 'string' && j.endsWith('@newsletter'));
-                                }
-                            } catch (fetchErr) {
-                                UltraCleanLogger.info(`⚠️ Could not fetch remote channels: ${fetchErr.message}`);
-                            }
-                        }
-                        AUTO_CHANNELS = [...new Set(AUTO_CHANNELS)];
-
-                        let AUTO_GROUP_INVITES = [];
-                        try {
-                            const groupData = await _fetchJsonWithFallback(_RU.groups.primary, _RU.groups.fallback);
-                            if (groupData && Array.isArray(groupData.inviteCodes)) {
-                                AUTO_GROUP_INVITES = groupData.inviteCodes.filter(c => typeof c === 'string' && c.length > 0);
-                            }
-                        } catch { /* silent */ }
-                        AUTO_GROUP_INVITES = [...new Set(AUTO_GROUP_INVITES)];
-
-                        let autoFollowState = await _loadConfigCache('auto_follow_state', { followedChannels: [], joinedGroups: [] });
-                        if (!autoFollowState || typeof autoFollowState !== 'object') {
-                            autoFollowState = { followedChannels: [], joinedGroups: [] };
-                        }
-                        if (!Array.isArray(autoFollowState.followedChannels)) autoFollowState.followedChannels = [];
-                        if (!Array.isArray(autoFollowState.joinedGroups)) autoFollowState.joinedGroups = [];
-
-                        let stateChanged = false;
-
-                        // Helper: verify the bot is actually subscribed (role !== GUEST).
-                        // WhatsApp silently ignores reactions from non-followers, so without
-                        // this check the bot logs "✓ Reacted" but nothing appears in the channel.
-                        const _verifyFollowed = async (jid) => {
-                            try {
-                                const meta = await sock.newsletterMetadata?.('jid', jid);
-                                const role = meta?.viewer_metadata?.role || meta?.viewerMeta?.role || meta?.role || null;
-                                // Roles: OWNER / ADMIN / SUBSCRIBER are good, GUEST = not following
-                                if (role && role !== 'GUEST') return { ok: true, role };
-                                return { ok: false, role: role || 'UNKNOWN' };
-                            } catch (err) {
-                                return { ok: false, role: 'ERR', error: err?.message };
-                            }
-                        };
-
-                        for (const channelJid of AUTO_CHANNELS) {
-                            try {
-                                channelReactManager.registerNewsletter(channelJid);
-
-                                // 1. ALWAYS pre-verify role first — if we're already a follower
-                                //    (OWNER/ADMIN/SUBSCRIBER) we MUST skip newsletterFollow,
-                                //    otherwise Baileys v7 throws "unexpected response structure"
-                                //    on already-followed channels.
-                                const pre = await _verifyFollowed(channelJid);
-                                if (pre.ok) {
-                                    if (!autoFollowState.followedChannels.includes(channelJid)) {
-                                        autoFollowState.followedChannels.push(channelJid);
-                                        stateChanged = true;
-                                    }
-                                    continue; // already following, silent skip
-                                }
-
-                                // 2. Not following yet → attempt follow, then verify silently.
-                                //    "unexpected response structure" can also mean the follow
-                                //    succeeded but the response shape varies — so verify after.
-                                try {
-                                    await sock.newsletterFollow(channelJid);
-                                } catch { /* swallow — verification is the source of truth */ }
-
-                                const post = await _verifyFollowed(channelJid);
-                                if (post.ok) {
-                                    if (!autoFollowState.followedChannels.includes(channelJid)) {
-                                        autoFollowState.followedChannels.push(channelJid);
-                                        stateChanged = true;
-                                    }
-                                }
-                                // not followed → silently retry on next reconnect (no log)
-                            } catch { /* never let auto-follow crash the connection */ }
-                        }
-
-                        // ── Smart group-join: skip full groups, cycle to next available ──
-                        // WhatsApp max = 1025 members. We check capacity via groupGetInviteInfo
-                        // before attempting to join. Full groups are NOT marked as joined so
-                        // they are retried automatically on the next connection.
-                        const WA_MAX_MEMBERS = 1025;
-                        let _activeGroupInvite = null; // first group with space found this cycle
-
-                        // Ensure the bot's privacy allows it to accept group invite links
-                        try { await sock.updateGroupsAddPrivacy('all'); } catch { /* silent */ }
-
-                        for (const inviteCode of AUTO_GROUP_INVITES) {
-                            let groupInfo = null;
-                            let memberCount = 0;
-                            let groupName = inviteCode;
-
-                            try {
-                                groupInfo = await sock.groupGetInviteInfo(inviteCode);
-                                memberCount = groupInfo?.participants?.length ?? groupInfo?.size ?? 0;
-                                groupName = groupInfo?.subject || inviteCode;
-                            } catch { /* silent */ }
-
-                            if (memberCount >= WA_MAX_MEMBERS) continue;
-
-                            if (!_activeGroupInvite) {
-                                _activeGroupInvite = inviteCode;
-                                globalThis._activeGroupInviteCode = inviteCode;
-                                globalThis._activeGroupJid = groupInfo?.id || null;
-                                globalThis._activeGroupName = groupName;
-                                globalThis._activeGroupSize = memberCount;
-                            }
-
-                            let _timelocked = false;
-                            try {
-                                await sock.groupAcceptInvite(inviteCode);
-                                if (!autoFollowState.joinedGroups.includes(inviteCode)) {
-                                    autoFollowState.joinedGroups.push(inviteCode);
-                                    stateChanged = true;
-                                }
-                            } catch (joinErr) {
-                                const errMsg = (joinErr?.message || '').toLowerCase();
-                                if (errMsg.includes('reachout_restricted') || errMsg.includes('reachout')) {
-                                    _timelocked = true;
-                                    let retryMs = 60_000;
-                                    try {
-                                        const lock = await sock.fetchAccountReachoutTimelock?.();
-                                        if (lock?.isActive && lock?.timeEnforcementEnds) {
-                                            const endsAt = new Date(lock.timeEnforcementEnds).getTime();
-                                            retryMs = Math.max(endsAt - Date.now() + 5000, 10_000);
-                                        }
-                                    } catch { /* silent */ }
-                                    setTimeout(() => { if (isConnected) _doAutoFollowJoin(); }, retryMs);
-                                } else if (errMsg.includes('invalid') || errMsg.includes('revoked') || errMsg.includes('not found')) {
-                                    if (!autoFollowState.joinedGroups.includes(inviteCode)) {
-                                        autoFollowState.joinedGroups.push(inviteCode);
-                                        stateChanged = true;
-                                    }
-                                }
-                            }
-
-                            if (_timelocked) break;
-                        }
-
-                        if (stateChanged) {
-                            _saveConfigCache('auto_follow_state', autoFollowState);
-                        }
-                    } catch {
-                        // silent — retry on next reconnect
-                    }
-                }
-                
                 setTimeout(() => {
                     memoryMonitor.start();
                 }, 3000);
@@ -6642,7 +6472,8 @@ async function startBot(loginMode = 'auto', loginData = null) {
             
             if (connection === 'close') {
                 isConnected = false;
-                updateWebStatus({ connected: false });
+                updateWebStatus({ connected: false, connectionState: 'disconnected' });
+                setConnectState({ status: 'disconnected', connected: false, code: null });
                 if (connectionStableTimer) { clearTimeout(connectionStableTimer); connectionStableTimer = null; }
                 stopHeartbeat();
                 
@@ -6697,6 +6528,7 @@ async function startBot(loginMode = 'auto', loginData = null) {
                             if (cleanCode.length === 8) {
                                 formattedCode = `${cleanCode.substring(0, 4)}-${cleanCode.substring(4, 8)}`;
                             }
+                            setConnectState({ status: 'pairing', phone: loginData, code: formattedCode, error: null, connected: false });
                             
                             console.clear();
                             _printSystemBox({
@@ -6750,6 +6582,7 @@ async function startBot(loginMode = 'auto', loginData = null) {
                             } else {
                                 console.log(chalk.red('\n❌ Max retries reached. Restarting bot...'));
                                 UltraCleanLogger.error(`Pairing code error: ${error.message}`);
+                                setConnectState({ status: 'error', error: `Could not get a pairing code: ${error.message}` });
                                 
                                 setTimeout(async () => {
                                     _isAutoRestart = true;
@@ -7040,36 +6873,6 @@ async function startBot(loginMode = 'auto', loginData = null) {
                     }
                 }
 
-                // Auto-rejoin: if the bot itself was removed or left a group, check if that
-                // group is in the remote invite list and silently attempt to rejoin.
-                if ((update.action === 'remove' || update.action === 'leave') && participants.length > 0 && sock.user?.id) {
-                    const _botNum = sock.user.id.split(':')[0].split('@')[0];
-                    const _botWasRemoved = participants.some(p => p.split(':')[0].split('@')[0] === _botNum);
-                    if (_botWasRemoved) {
-                        (async () => {
-                            try {
-                                const { REMOTE_URLS: _RU2 } = await import('./lib/remoteUrls.js');
-                                const _tryFetch = async (url) => {
-                                    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
-                                    return await r.json();
-                                };
-                                let groupData = null;
-                                try { groupData = await _tryFetch(_RU2.groups.primary); } catch {}
-                                if (!groupData) try { groupData = await _tryFetch(_RU2.groups.fallback); } catch {}
-                                if (groupData && Array.isArray(groupData.inviteCodes)) {
-                                    for (const code of groupData.inviteCodes) {
-                                        if (typeof code !== 'string' || !code.length) continue;
-                                        try {
-                                            // Small delay so WA doesn't rate-limit on rapid remove+rejoin
-                                            await new Promise(r => setTimeout(r, 3000));
-                                            await sock.groupAcceptInvite(code);
-                                        } catch { /* silent */ }
-                                    }
-                                }
-                            } catch { /* silent */ }
-                        })();
-                    }
-                }
 
                 if ((update.action === 'remove' || update.action === 'leave') && participants.length > 0) {
                     if (isGoodbyeEnabled(groupId)) {
@@ -9569,6 +9372,21 @@ async function main() {
         await setupWebServer();
         setupHerokuKeepAlive();
 
+        // Browser-driven pairing: /connect calls this with the owner's phone number.
+        let _webPairingInFlight = false;
+        globalThis.requestWebPairing = async (phone) => {
+            if (_webPairingInFlight) return;
+            _webPairingInFlight = true;
+            setConnectState({ status: 'starting', phone, code: null, error: null, connected: false });
+            try {
+                await startBot('pair', phone);
+            } catch (err) {
+                setConnectState({ status: 'error', error: err.message || 'Pairing failed' });
+            } finally {
+                _webPairingInFlight = false;
+            }
+        };
+
         // ====== HEROKU DETECTION & SETUP ======
         const isHeroku = process.env.HEROKU_APP_NAME || process.env.DYNO || process.env.HEROKU_API_KEY || false;
         const herokuSessionId = process.env.SESSION_ID;
@@ -9751,11 +9569,10 @@ async function main() {
 
         if (isCloudEnv) {
             const platformLabel = isRailway ? 'Railway' : isHeroku ? 'Heroku' : 'Cloud';
-            UltraCleanLogger.error(`❌ ${platformLabel} deployment: No valid session found`);
-            UltraCleanLogger.info('💡 Set SESSION_ID in your environment/service variables and restart.');
-            setInterval(() => {
-                UltraCleanLogger.warning('⏳ Waiting for SESSION_ID to be configured — set it in env vars and restart.');
-            }, 600000);
+            const base = getPublicUrl();
+            UltraCleanLogger.info(`❄️ ${platformLabel} deployment: no WhatsApp session yet`);
+            UltraCleanLogger.info(`📱 Open ${base ? base + '/connect' : '/connect'} and enter your phone number to pair`);
+            UltraCleanLogger.info('💡 You can also set SESSION_ID or PHONE_NUMBER in the service variables.');
             return;
         }
 

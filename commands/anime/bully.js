@@ -17,7 +17,7 @@ export default {
             const target = mentionedJid[0] || sender;
 
             // Fetch bully reaction
-            const res = await fetch("https://api.waifu.pics/sfw/bully");
+            const res = await fetch("https://api.otakugifs.xyz/gif?reaction=punch");
             const data = await res.json();
 
             if (!data || !data.url) {

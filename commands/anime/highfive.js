@@ -18,8 +18,8 @@ export default {
             // Try multiple APIs for variety
             
             const apis = [
-                "https://api.waifu.pics/sfw/pat",
-                "https://api.waifu.pics/sfw/hug",
+                "https://api.gifukai.com/v1/pat",
+                "https://api.gifukai.com/v1/hug",
                 "https://nekos.life/api/v2/img/pat",
                 "https://nekos.life/api/v2/img/hug"
             ];
@@ -33,7 +33,7 @@ export default {
                     const res = await fetch(api);
                     const data = await res.json();
                     
-                    if (api.includes("waifu.pics") && data?.url) {
+                    if ((api.includes("gifukai.com") || api.includes("otakugifs.xyz")) && data?.url) {
                         imageUrl = data.url;
                         apiUsed = "waifu.pics";
                         break;

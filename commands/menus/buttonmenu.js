@@ -42,15 +42,15 @@ export default {
             await new Promise(resolve => setTimeout(resolve, 800));
 
             const categoryMap = {
-                'downloaders': ['play', 'song', 'video', 'tiktok', 'instagram', 'facebook', 'twitter', 'tgsticker', 'apk', 'mediafire', 'downloadurl', 'gdrive', 'spotify', 'soundcloud', 'pinterest', 'reddit', 'snack', 'likee', 'capcut'],
-                'ai': ['chatgpt', 'gpt', 'gemini', 'gemma', 'bard', 'claude', 'claudeai', 'copilot', 'bing', 'blackbox', 'cohere', 'llama', 'mistral', 'perplexity', 'venice', 'wormgpt', 'kimi', 'glm', 'deepseekv4', 'analyze', 'flux', 'imagine', 'vision', 'art', 'real', 'imagegen', 'remini', 'logo', 'brandlogo', 'companylogo', 'textlogo', 'webcon'],
+                'downloaders': ['play', 'song', 'video', 'tiktok', 'instagram', 'downloadurl', 'gdrive', 'soundcloud', 'pinterest', 'reddit', 'snack', 'likee', 'capcut'],
+                'ai': ['chatgpt', 'gpt', 'gemini', 'gemma', 'claude', 'claudeai', 'copilot', 'bing', 'cohere', 'llama', 'mistral', 'venice', 'kimi', 'glm', 'deepseekv4', 'analyze', 'flux', 'imagine', 'vision', 'art', 'real', 'imagegen', 'remini', 'logo', 'brandlogo', 'companylogo', 'textlogo', 'webcon'],
                 'group': ['kick', 'remove', 'promote', 'demote', 'mute', 'unmute', 'ban', 'unban', 'warn', 'antilink', 'antispam', 'antibug', 'welcome', 'goodbye', 'setdesc', 'setname', 'invite', 'revoke', 'tagall', 'tagadmin', 'groupinfo', 'creategroup', 'approveall'],
                 'utility': ['ping', 'translate', 'weather', 'screenshot', 'shorturl', 'qrencode', 'define', 'wiki', 'news', 'covid', 'time', 'alive', 'uptime', 'prefix', 'fetch', 'npm', 'take', 'quoted', 'save', 'vcf'],
                 'media': ['8d', 'bassboost', 'bass', 'boost', 'deepbass', 'superboost', 'treble', 'trebleboost', 'vocalboost', 'nightcore', 'reverb', 'echo', 'slow', 'fast', 'speed', 'reverse', 'baby', 'demon', 'robot', 'jarvis', 'monster', 'radio', 'telephone', 'underwater', 'karaoke', 'tts', 'toaudio', 'tovideo', 'togif', 'toimage', 'tosticker', 'tovoice'],
                 'fun': ['rps', 'coinflip', 'roll', 'dice', 'quiz', 'trivia', 'ttt', 'slot', 'truth', 'dare', 'ship', 'rate', 'insult', 'advice', 'gaymeter', 'roast', 'joke', 'meme', 'fact', 'quote', 'waifu', 'neko', 'hug', 'kiss', 'pat', 'slap', 'bonk', 'wink', 'wave', 'bite', 'bully', 'yeet', 'cuddle', 'poke', 'awoo', 'trap'],
                 'owner': ['mode', 'block', 'unblock', 'setprefix', 'setbotname', 'restart', 'shutdown', 'clearcache', 'anticall', 'antidelete', 'antiedit', 'autorec', 'autoread', 'autotyping', 'autorecording', 'autoreact', 'autoviewstatus', 'autobio', 'blockdetect', 'silent', 'online', 'repo', 'owner', 'disk', 'start', 'setpp', 'pair'],
-                'sports': ['football', 'basketball', 'cricket', 'tennis', 'f1', 'baseball', 'hockey', 'mma', 'nfl', 'golf'],
-                'stalker': ['gitstalk', 'igstalk', 'tiktokstalk', 'twitterstalk', 'ipstalk', 'npmstalk']
+                'sports': ['basketball', 'cricket', 'tennis', 'f1', 'baseball', 'hockey', 'mma', 'nfl', 'golf'],
+                'stalker': ['twitterstalk']
             };
 
             if (args && args[0]) {

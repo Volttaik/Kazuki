@@ -11,6 +11,31 @@
     </div>`;
   }
 
+  function renderConnection(d) {
+    const title = document.getElementById('connect-title');
+    const sub = document.getElementById('connect-sub');
+    const action = document.getElementById('connect-action');
+    const badge = document.getElementById('connect-badge');
+    const badgeText = document.getElementById('connect-badge-text');
+    if (!title || !badge) return;
+    badge.classList.remove('online');
+    if (d.connected) {
+      badge.classList.add('online');
+      badgeText.textContent = 'LINKED';
+      title.textContent = '+' + (d.phone || d.owner || 'your phone');
+      sub.textContent = 'Session active · messages, files and settings are live';
+      action.style.display = 'none';
+    } else {
+      badgeText.textContent = 'OFFLINE';
+      title.textContent = d.connectionState === 'pairing' ? 'Pairing in progress' : 'Not connected';
+      sub.textContent = d.connectionState === 'pairing'
+        ? 'Enter the pairing code on your phone to finish linking'
+        : 'Pair a phone to start using the bot';
+      action.style.display = '';
+      action.textContent = 'Connect phone';
+    }
+  }
+
   function badge(on, label) {
     return `<span class="tbadge ${on ? 'on' : ''}"><span class="dot"></span>${label}</span>`;
   }
@@ -39,6 +64,7 @@
         badge(d.autoread, 'Auto-Read'),
       ].join('');
 
+      renderConnection(d);
       platCard.textContent = d.platform;
       document.getElementById('bot-name-title').textContent = d.botName + ' v' + d.version;
     } catch (e) { /* handled by KFetch redirect */ }

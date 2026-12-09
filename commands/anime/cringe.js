@@ -18,16 +18,16 @@ export default {
             // APIs for cringe reactions
             const cringeAPIs = [
                 // Facepalm is perfect for cringe
-                "https://api.waifu.pics/sfw/facepalm",
+                "https://api.otakugifs.xyz/gif?reaction=facepalm",
                 
                 // Cringe specific API if available
                 "https://api.catboys.com/facepalm",
                 
                 // Disgust/annoyed expressions work too
-                "https://api.waifu.pics/sfw/disgust",
+                "https://api.otakugifs.xyz/gif?reaction=facepalm",
                 
                 // Annoyed/angry for secondhand embarrassment
-                "https://api.waifu.pics/sfw/annoyed",
+                "https://api.otakugifs.xyz/gif?reaction=punch",
             ];
 
             let imageUrl = null;
@@ -46,7 +46,7 @@ export default {
                     
                     const data = await response.json();
                     
-                    if (apiUrl.includes("waifu.pics")) {
+                    if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz"))) {
                         if (data?.url) {
                             imageUrl = data.url;
                             apiName = apiUrl.includes("facepalm") ? "Facepalm" : 
@@ -71,7 +71,7 @@ export default {
             if (!imageUrl) {
                 const fallbackAPIs = [
                     "https://nekos.life/api/v2/img/facepalm",
-                    "https://api.waifu.pics/sfw/cringe", // If exists
+                    "https://api.otakugifs.xyz/gif?reaction=facepalm", // If exists
                     "https://nekos.best/api/v2/facepalm",
                     "https://api.otakugifs.xyz/gif?reaction=facepalm",
                 ];
@@ -85,7 +85,7 @@ export default {
                             imageUrl = data.url;
                             apiName = "NekosLife Facepalm";
                             break;
-                        } else if (apiUrl.includes("waifu.pics") && data?.url) {
+                        } else if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz")) && data?.url) {
                             imageUrl = data.url;
                             apiName = "Cringe";
                             break;

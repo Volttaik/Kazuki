@@ -47,3 +47,12 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+.env
+
+# runtime state
+data/
+logs/
+mysettings.json
+prefix_config.json
+bot_mode.json
+bot_name.json

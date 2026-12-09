@@ -48,8 +48,8 @@ export default {
 
       if (type === 'waifu' || type === 'neko') {
         const endpoint = type === 'waifu'
-          ? 'https://api.waifu.pics/sfw/waifu'
-          : 'https://api.waifu.pics/sfw/neko';
+          ? 'https://api.gifukai.com/v1/neko'
+          : 'https://api.gifukai.com/v1/neko';
         const res = await axios.get(endpoint, { timeout: 10000 });
         const imgRes = await axios.get(res.data.url, { responseType: 'arraybuffer', timeout: 15000 });
         await sock.sendMessage(jid, {

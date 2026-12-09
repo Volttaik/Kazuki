@@ -35,7 +35,7 @@ export default {
                 // You might need a different NSFW API
             } else {
                 // SFW trap APIs
-                apiUrl = "https://api.waifu.pics/sfw/waifu";
+                apiUrl = "https://api.gifukai.com/v1/neko";
             }
 
             const res = await fetch(apiUrl);

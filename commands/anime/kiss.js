@@ -15,7 +15,7 @@ export default {
             const target = mentionedJid[0] || sender;
 
             // Try waifu.pics API first
-            const res = await fetch("https://api.waifu.pics/sfw/kiss");
+            const res = await fetch("https://api.gifukai.com/v1/kiss");
             const data = await res.json();
 
             if (!data?.url) {

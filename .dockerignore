@@ -4,6 +4,10 @@ npm-debug.log
 .gitignore
 .env
 session/
+data/
 *.session
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 .DS_Store
 replit.md

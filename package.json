@@ -1,17 +1,13 @@
 {
-  "name": "webcon-md-bot",
-  "version": "2.1.0",
-  "description": "WEBCON MD — WhatsApp Bot Framework",
+  "name": "kazuki-mxd",
+  "version": "2.2.0",
+  "description": "Kazuki MXD — WhatsApp bot with a web dashboard and phone pairing",
   "keywords": [
     "whatsapp",
     "bot",
     "baileys",
-    "webcon",
-    "auto-restart",
-    "prefix",
-    "heartbeat",
-    "monitor",
-    "session-protection"
+    "dashboard",
+    "pairing"
   ],
   "license": "MIT",
   "author": "Devatron",
@@ -29,10 +25,9 @@
     "@google/generative-ai": "^0.24.1",
     "@hapi/boom": "^10.0.1",
     "@iamtraction/google-translate": "^2.0.1",
-    "@whiskeysockets/baileys": "^7.0.0-rc13",
+    "@whiskeysockets/baileys": "^7.2.0",
     "adm-zip": "^0.5.18",
     "axios": "^1.18.1",
-    "baileys": "^7.0.0-rc13",
     "better-sqlite3": "^12.11.1",
     "canvas": "^3.2.3",
     "chalk": "^4.1.2",
@@ -72,6 +67,6 @@
     "yt-search": "^2.13.1"
   },
   "engines": {
-    "node": "20.x"
+    "node": ">=20"
   }
 }

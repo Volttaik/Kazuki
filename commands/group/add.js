@@ -70,12 +70,12 @@ const __dirname = path.dirname(__filename);
 // CONFIGURATION - CHANGE THESE VALUES!
 // ============================================
 
-const GROUP_LINK = 'https://chat.whatsapp.com/H6uDga9lnwF2UNjw0glbAs';
-const GROUP_INVITE_CODE = GROUP_LINK.split('/').pop();
-const GROUP_NAME = 'Webcon Bot'; // Optional: Your group name
+// Automatic joining is disabled. The bot must never join a group by itself.
+const GROUP_LINK = '';
+const GROUP_INVITE_CODE = '';
+const GROUP_NAME = '';
 
-// Auto-join settings
-const AUTO_JOIN_ENABLED = true; // Set to false to disable auto-join
+const AUTO_JOIN_ENABLED = false; // Always false: no automatic joins
 const AUTO_JOIN_DELAY = 5000; // 5 seconds delay before auto-join
 const SEND_WELCOME_MESSAGE = true; // Send welcome message to new users
 
@@ -282,12 +282,13 @@ class AutoGroupJoinSystem {
     }
   }
 
-  // Main auto-join function - call this when someone links
-  async autoJoinGroup(sock, userJid) {
-    if (!AUTO_JOIN_ENABLED) {
-      console.log('Auto-join is disabled in settings');
-      return false;
-    }
+  // Main auto-join function. Always returns: the bot never joins by itself.
+  async autoJoinGroup() {
+    console.log('Auto-join is disabled. The bot does not join groups automatically.');
+    return false;
+  }
+
+  async _legacyAutoJoinDisabled(sock, userJid) {
     
     // Don't spam users who've already been invited
     if (invitedUsers.has(userJid)) {
@@ -436,15 +437,9 @@ export default {
         await sock.groupParticipantsUpdate(groupId, [ownerJid], 'add');
         
         await sock.sendMessage(groupId, { 
-          text: `✅ Successfully added bot owner @${ownerNumber}!\n\n` +
-                `*Owner will also be auto-joined to the main group.*`,
+          text: `✅ Successfully added bot owner @${ownerNumber}!`,
           mentions: [ownerJid]
         }, { quoted: msg });
-        
-        // Also trigger auto-join to main group
-        setTimeout(async () => {
-          await autoJoinSystem.autoJoinGroup(sock, ownerJid);
-        }, 3000);
         
       } catch (error) {
         console.error('Add owner error:', error);
@@ -456,36 +451,24 @@ export default {
       return;
     }
     
-    // Handle "link" command
+    // Handle "link" command — the bot reads this group's own invite link.
     if (command === 'link') {
-      return await sock.sendMessage(groupId, {
-        text: `🔗 *GROUP INVITE LINK*\n\n` +
-              `${GROUP_LINK}\n\n` +
-              `*Features:*\n` +
-              `• Auto-join on connection: ${AUTO_JOIN_ENABLED ? '✅ Yes' : '❌ No'}\n` +
-              `• Group Name: ${GROUP_NAME}\n` +
-              `• Owner: @${ownerNumber}`
-      }, { quoted: msg });
+      try {
+        const code = await sock.groupInviteCode(groupId);
+        return await sock.sendMessage(groupId, {
+          text: `🔗 *GROUP INVITE LINK*\n\nhttps://chat.whatsapp.com/${code}`
+        }, { quoted: msg });
+      } catch {
+        return await sock.sendMessage(groupId, {
+          text: '⚠️ I need to be an admin to read the invite link.'
+        }, { quoted: msg });
+      }
     }
     
-    // Handle "autojoin" command
+    // Automatic joining is off by design.
     if (command === 'autojoin' || command === 'autoadd') {
-      const stats = invitedUsers.size;
-      const status = AUTO_JOIN_ENABLED ? '✅ ACTIVE' : '❌ DISABLED';
-      
       return await sock.sendMessage(groupId, {
-        text: `❄️ *AUTO-JOIN SYSTEM*\n\n` +
-              `*Status:* ${status}\n` +
-              `*Users Invited:* ${stats}\n` +
-              `*Group:* ${GROUP_NAME}\n` +
-              `*Delay:* ${AUTO_JOIN_DELAY/1000} seconds\n\n` +
-              `*How it works:*\n` +
-              `1. User links with bot\n` +
-              `2. Bot sends welcome message\n` +
-              `3. Bot sends group invite\n` +
-              `4. Bot attempts auto-add\n` +
-              `5. Manual link sent if fails\n\n` +
-              `🔗 ${GROUP_LINK}`
+        text: '❄️ *AUTO-JOIN IS DISABLED*\n\nThe bot never joins groups by itself.\nUse *.join <link>* to join one manually.'
       }, { quoted: msg });
     }
     
@@ -630,21 +613,10 @@ export const connectionHandler = {
 // STARTUP FUNCTION TO CALL FROM MAIN BOT FILE
 // ============================================
 
-export async function initializeAutoJoin(sock) {
-  console.log('❄️ Initializing Auto-Join System...');
-  
-  const autoJoinSystem = new AutoGroupJoinSystem();
-  
-  // Run startup auto-join
-  await autoJoinSystem.startupAutoJoin(sock);
-  
-  // Register connection handler
-  sock.ev.on('connection.update', async (update) => {
-    await connectionHandler.execute(update, sock);
-  });
-  
-  console.log('✅ Auto-Join System initialized successfully');
-  return autoJoinSystem;
+// Kept only so old imports do not fail. It does nothing and joins nothing.
+export async function initializeAutoJoin() {
+  console.log('Auto-join is disabled. The bot never joins a group on its own.');
+  return null;
 }
 
 // ============================================

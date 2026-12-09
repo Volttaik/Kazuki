@@ -12,7 +12,7 @@ export default {
             const jid = m.key.remoteJid;
 
             // Fetch awoo image
-            const res = await fetch("https://api.waifu.pics/sfw/awoo");
+            const res = await fetch("https://api.gifukai.com/v1/nya");
             const data = await res.json();
 
             if (!data?.url) {

@@ -11,7 +11,7 @@ export default {
         try {
             const jid = m.key.remoteJid;
 
-            const res = await fetch("https://api.waifu.pics/sfw/cry");
+            const res = await fetch("https://api.gifukai.com/v1/cry");
             const data = await res.json();
 
             if (!data?.url) {

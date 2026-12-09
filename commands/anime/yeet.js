@@ -16,7 +16,7 @@ export default {
                 m.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
             const target = mentionedJid[0] || sender;
 
-            const res = await fetch("https://api.waifu.pics/sfw/yeet");
+            const res = await fetch("https://api.gifukai.com/v1/yeet");
             const data = await res.json();
 
             if (!data?.url) {

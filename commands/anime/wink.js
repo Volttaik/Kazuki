@@ -18,7 +18,7 @@ export default {
             // APIs for wink reactions
             const winkAPIs = [
                 // Wink endpoint on waifu.pics
-                "https://api.waifu.pics/sfw/wink",
+                "https://api.gifukai.com/v1/wink",
                 
                 // Nekos.life wink endpoint
                 "https://nekos.life/api/v2/img/wink",
@@ -47,7 +47,7 @@ export default {
                     const data = await response.json();
                     
                     // Parse different API responses
-                    if (apiUrl.includes("waifu.pics")) {
+                    if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz"))) {
                         if (data?.url) {
                             imageUrl = data.url;
                             apiName = "WaifuPics Wink";
@@ -81,8 +81,8 @@ export default {
             // Fallback to smug or blush if wink not available
             if (!imageUrl) {
                 const fallbackAPIs = [
-                    "https://api.waifu.pics/sfw/smug",
-                    "https://api.waifu.pics/sfw/blush",
+                    "https://api.otakugifs.xyz/gif?reaction=smug",
+                    "https://api.otakugifs.xyz/gif?reaction=blush",
                     "https://nekos.life/api/v2/img/neko",
                     "https://api.otakugifs.xyz/gif?reaction=wink",
                 ];
@@ -92,7 +92,7 @@ export default {
                         const response = await fetch(apiUrl);
                         const data = await response.json();
                         
-                        if (apiUrl.includes("waifu.pics") && data?.url) {
+                        if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz")) && data?.url) {
                             imageUrl = data.url;
                             apiName = apiUrl.includes("smug") ? "Smug" : "Blush";
                             break;

@@ -121,7 +121,7 @@ export const getBoxStyleCommands = () => {
 ❑  • autoviewstatus
 ❑  • autobio
 ❑  • autorec
-❑  • autojoin
+❑  • autojoin (disabled)
 │
 ╰─⊷
 
@@ -133,7 +133,6 @@ export const getBoxStyleCommands = () => {
 ❑  • videodoc
 ❑  • lyrics
 ❑  • shazam
-❑  • spotify
 │
 ╰─⊷
 
@@ -146,14 +145,10 @@ export const getBoxStyleCommands = () => {
 ❑  • ytplay
 ❑  • ytvdoc
 ❑  • videodl
-❑  • apk
 ❑  • downloadurl
-❑  • facebook
 ❑  • instagram
 ❑  • snapchat
 ❑  • tiktok
-❑  • twitter
-❑  • tgsticker
 ❑  • tiksearch
 ❑  • playlist
 │
@@ -166,18 +161,11 @@ export const getBoxStyleCommands = () => {
 ❑  • chatgpt
 ❑  • chatbot
 ❑  • copilot
-❑  • bard
 ❑  • bing
 ❑  • claudeai
-❑  • grok
-❑  • blackbox
 ❑  • mistral
-❑  • metai
-❑  • perplexity
 ❑  • venice
-❑  • wormgpt
 ❑  • deepseek+
-❑  • ilama
 ❑  • qwenai
 │
 ├─⊷ *🛠️ AI TOOLS*
@@ -272,7 +260,6 @@ export const getBoxStyleCommands = () => {
 ❑  • covid
 ❑  • remind
 ❑  • sessioninfo
-❑  • genmusic
 ❑  • genlyrics
 ❑  • musicprompt
 ❑  • define
@@ -523,7 +510,7 @@ export const getTextOnlyCommands = (botMode) => {
 > • autoviewstatus — auto view status
 > • autobio — auto update bio
 > • autorec — auto record
-> • autojoin — auto join groups/channels
+> • autojoin — status only, the bot never joins on its own
 
 > 🎵 *MUSIC & MEDIA* — entertainment
 > • play — play music
@@ -532,7 +519,6 @@ export const getTextOnlyCommands = (botMode) => {
 > • videodoc — video as document
 > • lyrics — get lyrics
 > • shazam — identify song
-> • spotify — spotify music
 
 > ⬇️ *DOWNLOADERS* — media downloads
 > • ytmp3 — YouTube MP3
@@ -542,14 +528,10 @@ export const getTextOnlyCommands = (botMode) => {
 > • ytplay — YouTube play
 > • ytvdoc — YouTube as doc
 > • videodl — video download
-> • apk — APK downloader
 > • downloadurl — download any URL (auto-detect)
-> • facebook — Facebook download
 > • instagram — Instagram download
 > • snapchat — Snapchat download
 > • tiktok — TikTok download
-> • twitter — Twitter/X download
-> • tgsticker — Telegram sticker packs
 > • tiksearch — TikTok search
 > • playlist — playlist download
 
@@ -558,18 +540,11 @@ export const getTextOnlyCommands = (botMode) => {
 > • chatgpt — ChatGPT
 > • chatbot — AI chatbot
 > • copilot — Microsoft Copilot
-> • bard — Google Bard
 > • bing — Bing AI
 > • claudeai — Claude AI
-> • grok — Grok AI
-> • blackbox — Blackbox AI
 > • mistral — Mistral AI
-> • metai — Meta AI
-> • perplexity — Perplexity AI
 > • venice — Venice AI
-> • wormgpt — WormGPT
 > • deepseek+ — DeepSeek advanced
-> • ilama — iLama AI
 > • qwenai — Qwen AI
 > • analyze — analyze content
 > • aiscanner — AI scanner
@@ -637,7 +612,6 @@ export const getTextOnlyCommands = (botMode) => {
 > • covid — covid stats
 > • remind — set a reminder
 > • sessioninfo — view session details
-> • genmusic — generate an AI song
 > • genlyrics — generate AI song lyrics by mood/tone
 > • musicprompt — generate a ready-to-use genmusic command
 > • define — word definition

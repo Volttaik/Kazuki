@@ -776,7 +776,6 @@ export default {
 // ❑  • play
 // ❑  • song
 // ❑  • lyrics
-// ❑  • spotify
 // │
 // ╰─⊷
 
@@ -786,9 +785,7 @@ export default {
 // ❑  • youtube
 // ❑  • tiktok
 // ❑  • instagram
-// ❑  • facebook
 // ❑  • snapchat
-// ❑  • apk
 // ❑  • yts
 // ❑  • ytplay
 // ❑  • ytmp3
@@ -797,7 +794,6 @@ export default {
 // ❑  • ytplaydoc
 // ❑  • song
 // ❑  • play
-// ❑  • spotify
 // ❑  • video
 // ❑  • image
 // │
@@ -809,15 +805,10 @@ export default {
 // ❑  • analyze
 // ❑  • suno
 // ❑  • webconbot
-// ❑  • bard
 // ❑  • claudeai
 // ❑  • venice
-// ❑  • grok
-// ❑  • wormgpt
 // ❑  • speechwriter
-// ❑  • blackbox
 // ❑  • mistral
-// ❑  • metai
 // │
 // ├─⊷ *🎨 AI TOOLS*
 // ❑  • videogen
@@ -1708,7 +1699,6 @@ case 1: {
 ❑  • define
 ❑  • remind
 ❑  • sessioninfo
-❑  • genmusic
 ❑  • genlyrics
 ❑  • musicprompt
 ❑  • news
@@ -1735,8 +1725,6 @@ case 1: {
 ❑  • take
 ❑  • imgbb
 ❑  • tiktok
-❑  • twitter
-❑  • tgsticker
 ❑  • save
 ❑  • rename
 ❑  • screenshot
@@ -1773,7 +1761,6 @@ case 1: {
 ❑  • videodoc
 ❑  • lyrics
 ❑  • shazam
-❑  • spotify
 │
 ╰─⊷
 
@@ -1781,9 +1768,7 @@ case 1: {
 │
 ❑  • tiktok
 ❑  • instagram
-❑  • facebook
 ❑  • snapchat
-❑  • apk
 ❑  • yts
 ❑  • ytplay
 ❑  • ytmp3
@@ -1792,9 +1777,6 @@ case 1: {
 ❑  • ytvdoc
 ❑  • videodl
 ❑  • playlist
-❑  • xvideos
-❑  • xnxx
-❑  • mediafire
 ❑  • downloadurl
 │
 ╰─⊷
@@ -1808,18 +1790,11 @@ case 1: {
 ❑  • cohere
 ❑  • copilot
 ❑  • bing
-❑  • bard
 ❑  • claudeai
-❑  • grok
 ❑  • groq
-❑  • blackbox
 ❑  • mistral
-❑  • metai
-❑  • perplexity
 ❑  • qwenai
-❑  • ilama
 ❑  • venice
-❑  • wormgpt
 ❑  • deepseek
 ❑  • chatbot
 │
@@ -1899,10 +1874,6 @@ case 1: {
 
 ╭─⊷ *🏆 SPORTS*
 │
-❑  • football
-❑  • matchstats
-❑  • sportsnews
-❑  • teamnews
 ❑  • basketball
 ❑  • cricket
 ❑  • f1
@@ -1971,13 +1942,6 @@ case 1: {
 
 ╭─⊷ *🕵️ STALKER COMMANDS*
 │
-❑  • wachannel
-❑  • tiktokstalk
-❑  • twitterstalk
-❑  • ipstalk
-❑  • igstalk
-❑  • npmstalk
-❑  • gitstalk
 ❑  • stalkermenu
 │
 ╰─⊷
@@ -2371,7 +2335,6 @@ case 2: {
 > • define — word definition
 > • remind — set a reminder
 > • sessioninfo — view session details
-> • genmusic — generate an AI song
 > • genlyrics — generate AI song lyrics by mood/tone
 > • musicprompt — generate a ready-to-use genmusic command
 > • news — latest news
@@ -2404,7 +2367,6 @@ case 2: {
 > • play — play music
 > • song — download song
 > • lyrics — get lyrics
-> • spotify — spotify music
 > • video — download video
 > • video2 — alternative video
 > • bassboost — bass boost audio
@@ -2414,12 +2376,7 @@ case 2: {
 > • youtube — YouTube downloader
 > • tiktok — TikTok downloader
 > • instagram — Instagram downloader
-> • facebook — Facebook downloader
 > • snapchat — Snapchat downloader
-> • apk — APK downloader
-> • xvideos — xvideos downloader
-> • xnxx — xnxx downloader
-> • mediafire — mediafire downloader
 > • downloadurl — download any URL (auto-detect)
 > • gemini — Google AI
 > • gpt — OpenAI ChatGPT
@@ -2438,7 +2395,6 @@ case 2: {
 > • real — realistic images
 
 > 🏆 *SPORTS* — live scores & standings
-> • football — soccer scores & standings
 > • basketball — NBA scores & standings
 > • cricket — live cricket scores
 > • f1 — F1 results & standings
@@ -4114,7 +4070,6 @@ case 4: {
 ❑  • define
 ❑  • remind
 ❑  • sessioninfo
-❑  • genmusic
 ❑  • genlyrics
 ❑  • musicprompt
 ❑  • news
@@ -4135,8 +4090,6 @@ case 4: {
 ❑  • take
 ❑  • imgbb
 ❑  • tiktok
-❑  • twitter
-❑  • tgsticker
 ❑  • save
 ❑  • rename
 ❑  • topdf
@@ -4160,7 +4113,6 @@ case 4: {
 ❑  • play
 ❑  • song
 ❑  • lyrics
-❑  • spotify
 ❑  • video
 ❑  • video2
 ❑  • bassboost
@@ -4174,12 +4126,7 @@ case 4: {
 ❑  • youtube
 ❑  • tiktok
 ❑  • instagram
-❑  • facebook
 ❑  • snapchat
-❑  • apk
-❑  • xvideos
-❑  • xnxx
-❑  • mediafire
 ❑  • downloadurl
 │
 ├─⊷ *🎨 AI GENERATION*
@@ -4205,10 +4152,6 @@ case 4: {
 
 ╭─⊷ *🏆 SPORTS*
 │
-❑  • football
-❑  • matchstats
-❑  • sportsnews
-❑  • teamnews
 ❑  • basketball
 ❑  • cricket
 ❑  • f1
@@ -4277,13 +4220,6 @@ case 4: {
 
 ╭─⊷ *🕵️ STALKER COMMANDS*
 │
-❑  • wachannel
-❑  • tiktokstalk
-❑  • twitterstalk
-❑  • ipstalk
-❑  • igstalk
-❑  • npmstalk
-❑  • gitstalk
 ❑  • stalkermenu
 │
 ╰─⊷
@@ -5113,7 +5049,6 @@ ${getFooter(m.key.participant || m.key.remoteJid)}`;
 // ❑  • play
 // ❑  • song
 // ❑  • lyrics
-// ❑  • spotify
 // ❑  • video
 // ❑  • video2
 // ❑  • bassboost
@@ -5127,9 +5062,7 @@ ${getFooter(m.key.participant || m.key.remoteJid)}`;
 // ❑  • youtube
 // ❑  • tiktok
 // ❑  • instagram
-// ❑  • facebook
 // ❑  • snapchat
-// ❑  • apk
 // │
 // ├─⊷ *🎨 AI GENERATION*
 // ❑  • gpt
@@ -5958,7 +5891,6 @@ case 5: {
 ❑  • define
 ❑  • remind
 ❑  • sessioninfo
-❑  • genmusic
 ❑  • genlyrics
 ❑  • musicprompt
 ❑  • news
@@ -5985,8 +5917,6 @@ case 5: {
 ❑  • take
 ❑  • imgbb
 ❑  • tiktok
-❑  • twitter
-❑  • tgsticker
 ❑  • save
 ❑  • rename
 ❑  • screenshot
@@ -6023,7 +5953,6 @@ case 5: {
 ❑  • videodoc
 ❑  • lyrics
 ❑  • shazam
-❑  • spotify
 │
 ╰─⊷
 
@@ -6031,9 +5960,7 @@ case 5: {
 │
 ❑  • tiktok
 ❑  • instagram
-❑  • facebook
 ❑  • snapchat
-❑  • apk
 ❑  • yts
 ❑  • ytplay
 ❑  • ytmp3
@@ -6042,9 +5969,6 @@ case 5: {
 ❑  • ytvdoc
 ❑  • videodl
 ❑  • playlist
-❑  • xvideos
-❑  • xnxx
-❑  • mediafire
 ❑  • downloadurl
 │
 ╰─⊷
@@ -6058,18 +5982,11 @@ case 5: {
 ❑  • cohere
 ❑  • copilot
 ❑  • bing
-❑  • bard
 ❑  • claudeai
-❑  • grok
 ❑  • groq
-❑  • blackbox
 ❑  • mistral
-❑  • metai
-❑  • perplexity
 ❑  • qwenai
-❑  • ilama
 ❑  • venice
-❑  • wormgpt
 ❑  • deepseek
 ❑  • chatbot
 │
@@ -6149,10 +6066,6 @@ case 5: {
 
 ╭─⊷ *🏆 SPORTS*
 │
-❑  • football
-❑  • matchstats
-❑  • sportsnews
-❑  • teamnews
 ❑  • basketball
 ❑  • cricket
 ❑  • f1
@@ -6221,13 +6134,6 @@ case 5: {
 
 ╭─⊷ *🕵️ STALKER COMMANDS*
 │
-❑  • wachannel
-❑  • tiktokstalk
-❑  • twitterstalk
-❑  • ipstalk
-❑  • igstalk
-❑  • npmstalk
-❑  • gitstalk
 ❑  • stalkermenu
 │
 ╰─⊷
@@ -9697,7 +9603,6 @@ case 9: {
 ❑  • define
 ❑  • remind
 ❑  • sessioninfo
-❑  • genmusic
 ❑  • genlyrics
 ❑  • musicprompt
 ❑  • news
@@ -9724,8 +9629,6 @@ case 9: {
 ❑  • take
 ❑  • imgbb
 ❑  • tiktok
-❑  • twitter
-❑  • tgsticker
 ❑  • save
 ❑  • rename
 ❑  • screenshot
@@ -9762,7 +9665,6 @@ case 9: {
 ❑  • videodoc
 ❑  • lyrics
 ❑  • shazam
-❑  • spotify
 │
 ╰─⊷
 
@@ -9770,9 +9672,7 @@ case 9: {
 │
 ❑  • tiktok
 ❑  • instagram
-❑  • facebook
 ❑  • snapchat
-❑  • apk
 ❑  • yts
 ❑  • ytplay
 ❑  • ytmp3
@@ -9781,9 +9681,6 @@ case 9: {
 ❑  • ytvdoc
 ❑  • videodl
 ❑  • playlist
-❑  • xvideos
-❑  • xnxx
-❑  • mediafire
 ❑  • downloadurl
 │
 ╰─⊷
@@ -9797,18 +9694,11 @@ case 9: {
 ❑  • cohere
 ❑  • copilot
 ❑  • bing
-❑  • bard
 ❑  • claudeai
-❑  • grok
 ❑  • groq
-❑  • blackbox
 ❑  • mistral
-❑  • metai
-❑  • perplexity
 ❑  • qwenai
-❑  • ilama
 ❑  • venice
-❑  • wormgpt
 ❑  • deepseek
 ❑  • chatbot
 │
@@ -9888,10 +9778,6 @@ case 9: {
 
 ╭─⊷ *🏆 SPORTS*
 │
-❑  • football
-❑  • matchstats
-❑  • sportsnews
-❑  • teamnews
 ❑  • basketball
 ❑  • cricket
 ❑  • f1
@@ -9960,13 +9846,6 @@ case 9: {
 
 ╭─⊷ *🕵️ STALKER COMMANDS*
 │
-❑  • wachannel
-❑  • tiktokstalk
-❑  • twitterstalk
-❑  • ipstalk
-❑  • igstalk
-❑  • npmstalk
-❑  • gitstalk
 ❑  • stalkermenu
 │
 ╰─⊷

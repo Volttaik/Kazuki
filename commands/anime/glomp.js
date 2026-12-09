@@ -17,12 +17,12 @@ export default {
             // Try various hug/tackle APIs for glomp effect
             const glompAPIs = [
                 // Primary: Hug APIs work great for glomp
-                "https://api.waifu.pics/sfw/hug",
+                "https://api.gifukai.com/v1/hug",
                 "https://nekos.life/api/v2/img/hug",
                 "https://nekos.best/api/v2/hug",
                 
                 // Tackle/pounce style APIs
-                "https://api.waifu.pics/sfw/tackle", // If available
+                "https://api.otakugifs.xyz/gif?reaction=punch", // If available
                 "https://api.catboys.com/cuddle",
             ];
 
@@ -43,7 +43,7 @@ export default {
                     const data = await response.json();
                     
                     // Parse different API responses
-                    if (apiUrl.includes("waifu.pics")) {
+                    if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz"))) {
                         if (data?.url) {
                             imageUrl = data.url;
                             apiName = "WaifuPics Hug";
@@ -77,7 +77,7 @@ export default {
             // Fallback to other affectionate reactions
             if (!imageUrl) {
                 const fallbackAPIs = [
-                    "https://api.waifu.pics/sfw/cuddle",
+                    "https://api.gifukai.com/v1/cuddle",
                     "https://nekos.life/api/v2/img/cuddle",
                     "https://api.otakugifs.xyz/gif?reaction=hug",
                 ];
@@ -87,7 +87,7 @@ export default {
                         const response = await fetch(apiUrl);
                         const data = await response.json();
                         
-                        if (apiUrl.includes("waifu.pics") && data?.url) {
+                        if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz")) && data?.url) {
                             imageUrl = data.url;
                             apiName = "Cuddle";
                             break;

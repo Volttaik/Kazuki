@@ -12,7 +12,7 @@ export default {
             const jid = m.key.remoteJid;
 
             // Fetch Megumin image
-            const res = await fetch("https://api.waifu.pics/sfw/megumin");
+            const res = await fetch("https://api.gifukai.com/v1/neko");
             const data = await res.json();
 
             if (!data || !data.url) {

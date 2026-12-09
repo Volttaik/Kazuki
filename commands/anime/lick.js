@@ -15,7 +15,7 @@ export default {
             const target = mentionedJid[0] || sender;
 
             // Try waifu.pics API first (has lick endpoint)
-            const res = await fetch("https://api.waifu.pics/sfw/lick");
+            const res = await fetch("https://api.gifukai.com/v1/lick");
             const data = await res.json();
 
             if (!data?.url) {

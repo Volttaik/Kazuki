@@ -1,31 +1,27 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/WEBCON%20MD-WhatsApp%20Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WEBCON MD"/>
+<img src="https://img.shields.io/badge/KAZUKI%20MXD-WhatsApp%20Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Kazuki MXD"/>
 
-# 🌐 WEBCON MD — WhatsApp Bot Framework
+# 🌐 Kazuki MXD — WhatsApp Bot + Dashboard
 
-**A fast, modular, open-source WhatsApp bot framework for developers.**  
-Build your own feature-rich WhatsApp bot in minutes — no experience required.
+**A WhatsApp bot with a personal web dashboard.**  
+Pair your phone from the browser, then watch every message, file and setting from one page.
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Baileys](https://img.shields.io/badge/Powered%20by-Baileys-128C7E?style=flat-square)](https://github.com/WhiskeySockets/Baileys)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Baileys](https://img.shields.io/badge/Baileys-7.2-128C7E?style=flat-square)](https://github.com/WhiskeySockets/Baileys)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-[![Open Source](https://img.shields.io/badge/Open%20Source-❤️-red?style=flat-square)](https://github.com)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 
-[Features](#-features) · [Quick Start](#-quick-start) · [Commands](#-command-system) · [Contributing](#-contributing) · [Docs](#-documentation)
+[Features](#-features) · [Quick Start](#-quick-start) · [Deploy on Railway](#-deploy-on-railway) · [Dashboard](#-dashboard) · [Commands](#-command-system)
 
 </div>
 
 ---
 
-## 🌍 What Is WEBCON MD — WhatsApp Bot Framework?
+## 🌍 What Is Kazuki MXD?
 
-**WEBCON MD — WhatsApp Bot Framework** is a free, open-source WhatsApp bot framework built on top of [Baileys](https://github.com/WhiskeySockets/Baileys) — the most popular unofficial WhatsApp Web API library for Node.js. It gives developers a clean, well-structured starting point to build their own WhatsApp bots without dealing with the complexity of raw WebSocket connections, session management, or message parsing.
+**Kazuki MXD** is a WhatsApp bot built on [Baileys](https://github.com/WhiskeySockets/Baileys). You do not need a terminal to start it: open the web page, type your phone number, and enter the 8-digit code in WhatsApp. After that, the dashboard shows the bot state, recovered messages and media, settings and live logs.
 
-Whether you want to build a **group management bot**, a **customer support bot**, an **automation tool**, or just learn how WhatsApp bots work under the hood — WEBCON MD gives you the foundation.
-
-> 🎯 **Built for developers by developers.** Fork it, extend it, make it yours.
+> 🎯 **One phone, one dashboard.**
 
 ---
 
@@ -33,7 +29,9 @@ Whether you want to build a **group management bot**, a **customer support bot**
 
 - 🔌 **Plug-and-play command system** — drop a `.js` file into the `commands/` folder and it's live
 - 📁 **Auto command loader** — scans all subfolders and registers commands automatically at startup
-- 🔐 **Pairing code & Session ID login** — no QR code scanning needed
+- 🔐 **Browser pairing** — type a phone number at `/connect`, get a code, done
+- 🖥️ **Personal dashboard** — status, recovered messages, files, analytics, live console
+- 🔐 **Password login and Session ID login** — backup ways to sign in
 - 👑 **Owner/JID management** — smart JID resolution including `@lid` (linked devices)
 - 🛡️ **Rate limit protection** — built-in cooldown system to prevent spam abuse
 - 👥 **Group event detection** — detects new members joining groups in real time
@@ -44,6 +42,7 @@ Whether you want to build a **group management bot**, a **customer support bot**
 - 🤖 **Public/Private/Group-only modes** — control who can use your bot
 - 💬 **Prefixed & prefixless modes** — supports both `.command` and raw `command` styles
 - 🧩 **Category-based commands** — organise commands into folders by category automatically
+- 🚫 **No automatic joins** — the bot never joins a group or follows a channel by itself; `.join` and `.addjid` are manual only
 
 ---
 
@@ -51,8 +50,9 @@ Whether you want to build a **group management bot**, a **customer support bot**
 
 | Layer | Technology |
 |---|---|
-| Runtime | Node.js 18+ (ESM) |
-| WhatsApp API | [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) |
+| Runtime | Node.js 20+ (ESM) |
+| WhatsApp API | [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) 7.2 |
+| Dashboard | Node `http` server + plain CSS/JS (no build step) |
 | Terminal UI | [chalk](https://github.com/chalk/chalk) |
 | Environment | [dotenv](https://github.com/motdotla/dotenv) |
 | Module system | ES Modules (`import`/`export`) |
@@ -63,7 +63,7 @@ Whether you want to build a **group management bot**, a **customer support bot**
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) **v18 or higher**
+- [Node.js](https://nodejs.org) **v20 or higher**
 - A WhatsApp account (personal or dedicated bot number)
 - Git
 
@@ -77,8 +77,10 @@ cd webcon-md-bot
 ### 2. Install dependencies
 
 ```bash
-npm install
+pnpm install
 ```
+
+`pnpm` is the package manager this repo uses (`pnpm-lock.yaml`). `npm install` also works for local testing.
 
 ### 3. Configure environment
 
@@ -89,26 +91,52 @@ cp .env.example .env
 Edit `.env` with your settings:
 
 ```env
-BOT_NAME=WEBCON MD
+BOT_NAME=KAZUKI MXD
 PREFIX=.
 ```
 
 ### 4. Start the bot
 
 ```bash
-node index.js
+pnpm start
 ```
 
-On first run you will see the login menu:
+Open <http://localhost:3000/connect>, type your phone number with the country code (digits only), then open WhatsApp → **Settings → Linked devices → Link a device → Link with phone number** and enter the code. The page logs you in to the dashboard when the phone connects.
 
-```
-🌐 WEBCON MD v1.1.3 - LOGIN SYSTEM
-1) Pairing Code Login (Recommended)
-2) Clean Session & Start Fresh
-3) Use Session ID from Environment
-```
+On a server without a browser, the terminal login menu still works (pairing code, clean reset, or Session ID).
 
-Choose **option 1**, enter your phone number (with country code, no `+`), then enter the pairing code shown in your WhatsApp under **Settings → Linked Devices → Link a Device**.
+---
+
+## 🚀 Deploy on Railway
+
+1. Push this repository to GitHub and create a Railway project from it.
+2. Railway reads `railway.json` and builds the `Dockerfile`.
+3. Add a **Volume** mounted at `/app/data`. This keeps the SQLite database (settings, messages, dashboard login) across deploys.
+4. Optional: add a second Volume at `/app/session`.
+5. Set variables:
+   - `PUBLIC_URL` — your Railway domain, e.g. `https://kazuki.up.railway.app`
+   - `SESSION_SECRET` — any long random string (keeps logins valid after a redeploy)
+   - Optional: `XWOLF_API_KEY`, `NVIDIA_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`
+6. Open the Railway URL. The app sends you to `/connect`. Enter your phone number and the code.
+7. The bot sends your dashboard username and password to your own WhatsApp chat the first time. Keep that message.
+
+Health check: `GET /health`. The service stays up while you pair, so the page does not time out.
+
+> Without a volume, a redeploy deletes the database and the WhatsApp session. You must pair again.
+
+---
+
+## 🖥️ Dashboard
+
+| Page | What it shows |
+|---|---|
+| `/` | Connection state, uptime, memory, protections, recent counts |
+| `/messages` | Messages the bot recovered (anti-delete) |
+| `/files` | Media recovered with a download button |
+| `/settings` | Toggles for protection and automation, plus raw config keys |
+| `/analytics` | Memory trend and totals |
+| `/logs` | Live console stream |
+| `/connect` | Pair or change the phone number |
 
 ---
 
@@ -332,7 +360,7 @@ Every incoming message is printed in a structured, colour-coded log:
 BOT_NAME=WEBCON MD
 PREFIX=.
 SESSION_ID=WEBCON-BOT:your_session_string_here
-GROUP_LINK=https://chat.whatsapp.com/your_invite_link
+# The bot never joins groups or follows channels automatically.
 ```
 
 4. Railway auto-detects Node.js and runs `node index.js`

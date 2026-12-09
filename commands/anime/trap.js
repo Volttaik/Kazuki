@@ -12,7 +12,7 @@ export default {
             // Multiple API sources for trap/astolfo images
             const apiSources = [
                 async () => {
-                    const res = await fetch("https://api.waifu.pics/sfw/waifu");
+                    const res = await fetch("https://api.gifukai.com/v1/neko");
                     const data = await res.json();
                     return data?.url;
                 },

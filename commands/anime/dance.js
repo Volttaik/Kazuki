@@ -26,7 +26,7 @@ export default {
                 "https://nekobot.xyz/api/image?type=dance",
                 
                 // Waifu.pics SFW (though it's static images)
-                "https://api.waifu.pics/sfw/dance",
+                "https://api.gifukai.com/v1/dance",
             ];
 
             let gifUrl = null;
@@ -65,7 +65,7 @@ export default {
                             apiName = "NekoBot";
                             break;
                         }
-                    } else if (apiUrl.includes("waifu.pics")) {
+                    } else if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz"))) {
                         if (data?.url) {
                             gifUrl = data.url;
                             apiName = "WaifuPics";
@@ -81,7 +81,7 @@ export default {
             // If all dance APIs fail, try some fallback reaction APIs
             if (!gifUrl) {
                 const fallbackAPIs = [
-                    "https://api.waifu.pics/sfw/happy",
+                    "https://api.otakugifs.xyz/gif?reaction=happy",
                     "https://nekos.life/api/v2/img/neko",
                     "https://api.catboys.com/img"
                 ];
@@ -91,7 +91,7 @@ export default {
                         const response = await fetch(apiUrl);
                         const data = await response.json();
                         
-                        if (apiUrl.includes("waifu.pics") && data?.url) {
+                        if ((apiUrl.includes("gifukai.com") || apiUrl.includes("otakugifs.xyz")) && data?.url) {
                             gifUrl = data.url;
                             apiName = "WaifuPics (Happy)";
                             break;
